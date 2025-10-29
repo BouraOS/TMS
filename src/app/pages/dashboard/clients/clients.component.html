@@ -1,0 +1,532 @@
+<h1 class="m-0 text-3xl font-bold text-truncate text-[#1d4ed8] uppercase">
+  Clients
+</h1>
+
+<!-- Search / Filter  -->
+<div class="my-6 flex justify-between items-center">
+  <div class="flex items-center gap-3">
+    <!--  Ajouter Tache boutton -->
+    <button
+      (click)="openAddClientModal()"
+      type="button"
+      class="text-white text-sm bg-blue-700 hover:bg-blue-800 focus:ring-2 focus:outline-none focus:ring-blue-800 font-medium rounded px-5 py-3 text-center inline-flex items-center gap-2 w-[200px]"
+    >
+      <svg
+        class="size-5 stroke-2"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="1.5"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M12 4.5v15m7.5-7.5h-15"
+        />
+      </svg>
+      Ajouter Client
+    </button>
+
+    <!-- Search -->
+    <div class="flex relative w-[250px]">
+      <input
+        #search
+        type="search"
+        [(ngModel)]="searchQuery" 
+        id="search"
+        class="block px-3 py-2.5 w-full text-sm text-gray-900 bg-white rounded border-2 border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+        placeholder="Rechercher"
+        pInputText
+      />
+      <button
+        type="submit"
+        class="absolute top-0 end-0 px-4 h-full text-xs font-medium text-white bg-blue-700 rounded-e-md border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300"
+        (click)="onSearch()"
+      >
+        <svg
+          class="h-4 stroke-2"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 20 20"
+        >
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <!-- Filter by Status -->
+    <select
+      (change)="onStatusChange($event.target)"
+      id="status"
+      class="w-[150px] bg-white text-sm text-blue-900 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 block px-3 py-2.5"
+    >
+      <option value="" selected disabled>Statut</option>
+      <option value="" class="special">Tous</option>
+      <option *ngFor="let option of statusOptions" [value]="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+
+    <!-- Export -->
+    <button
+      (click)="exportClients()"
+      pTooltip="Export"
+      tooltipPosition="top"
+      class="min-w-10 h-10 bg-sky-400 flex justify-center items-center rounded hover:bg-sky-500 focus:ring-2 focus:outline-none focus:ring-sky-500"
+    >
+      <svg
+        class="h-4 w-4 text-white"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        stroke-width="1.5"
+        stroke="currentColor"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M11.47 2.47a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06l-3.22-3.22V16.5a.75.75 0 0 1-1.5 0V4.81L8.03 8.03a.75.75 0 0 1-1.06-1.06l4.5-4.5ZM3 15.75a.75.75 0 0 1 .75.75v2.25a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V16.5a.75.75 0 0 1 1.5 0v2.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V16.5a.75.75 0 0 1 .75-.75Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    </button>
+  </div>
+</div>
+<p-toast position="bottom-left" key="bl"></p-toast>
+
+<!-- Table -->
+<p-table
+  #dt
+  [value]="clients()"
+  styleClass="p-datatable-sm border rounded-lg overflow-hidden"
+  [tableStyle]="{
+          'min-width': '80rem',
+        }"
+  dataKey="id"
+  [paginator]="true"
+  [rows]="size"
+  [totalRecords]="totalRecords"
+  [lazy]="true"
+  responsiveLayout="scroll"
+  (onPage)="onPageChange($event)"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="Afficher {first} à {last} sur {totalRecords} lignes"
+  [rowsPerPageOptions]="[10, 25, 50]"
+  [globalFilterFields]="['name', 'person', 'status']"
+>
+  <ng-template pTemplate="header" class="bg-white">
+    <tr>
+      <th pSortableColumn="name" class="w-[200px] bg-white p-4">
+        Nom <p-sortIcon field="name" />
+      </th>
+      <th pSortableColumn="responsable" class="w-[200px] bg-white p-4">
+        Responsable <p-sortIcon field="responsable" />
+      </th>
+      <th class="w-[150px] bg-white p-4">Email</th>
+      <th class="w-[200px] bg-white p-4">Téléphone</th>
+      <th class="w-[200px] bg-white p-4">Adresse</th>
+      <th pSortableColumn="status" class="text-center w-[100px] bg-white p-4">
+        Statut <p-sortIcon field="status" />
+      </th>
+      <th class="w-[100px] bg-white p-4"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-client>
+    <tr>
+      <td class="font-medium text-sm p-4" [ngClass]="{'pl-8 text-gray-400':  !client.name }">{{ client.name || 'N/A' }}</td>
+      <td class="font-medium text-sm p-4" [ngClass]="{'pl-8 text-gray-400':  !client.responsable }">{{ client.responsable || 'N/A' }}</td>
+      <td class="font-medium text-sm p-4">{{ client.email }}</td>
+      <td class="font-medium text-sm p-4">{{ client.phone }}</td>
+      <td class="font-medium text-sm p-4" title="{{ client.address}}">{{ client.address | truncate : 50 }}</td>
+      <td class="text-center text-sm py-4">
+        <div
+          class="mx-auto w-24 py-2 px-4 text-center text-xs font-semibold text-white uppercase rounded-lg"
+          [ngClass]="{ 
+        'bg-green-500' : client.status === 'ENABLED',
+        'bg-gray-400' : client.status === 'DISABLED',
+      }"
+        >
+          {{ helpersService.mapStatus(client.status) }}
+        </div>
+      </td>
+      <td class="text-center font-medium text-sm py-4">
+        <div class="flex items-center space-x-2 justify-center">
+          <button
+            pTooltip="Modifier"
+            tooltipPosition="top"
+            (click)="openEditClientModal(client)"
+            class="text-[#166534] bg-[#E1FCEB] hover:bg-[#B1E3C3] border border-[#B1E3C3] focus:ring-1 focus:outline-none focus:ring-[#B1E3C3] font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+          >
+            <i class="pi pi-pencil"></i>
+          </button>
+          <button
+            pTooltip="Supprimer"
+            tooltipPosition="top"
+            (click)="openDeleteClientModal(client)"
+            class="text-[#B91C1C] bg-[#FFDCDC] hover:bg-[#E3B1B1] border border-[#E3B1B1] focus:ring-1 focus:outline-none focus:ring-[#E3B1B1] font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+          >
+            <i class="pi pi-trash"></i>
+          </button>
+          <button
+            pTooltip="Afficher"
+            tooltipPosition="top"
+            (click)="openViewClientModal(client)"
+            class="text-[#0EA5E9] bg-[#EAF7FF] hover:bg-[#CED9F7] border border-[#CED9F7] focus:ring-1 focus:outline-none focus:ring-[#CED9F7] font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+          >
+            <i class="pi pi-eye"></i>
+          </button>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+
+<!-- Modal Add -->
+@if(currentModalAction() === 'Add') {
+<p-dialog
+  [modal]="true"
+  [visible]="currentModalAction() === 'Add'"
+  [style]="{ 'max-width': '40rem' }"
+>
+  <ng-template pTemplate="headless">
+    <div class="flex flex-col bg-white rounded-lg overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-4">
+        <div class="text-[#1E3A8A] font-semibold text-base">
+          Ajouter Nouveau Client
+        </div>
+        <button
+          (click)="closeModal()"
+          class="text-gray-500 bg-[#F0F0F0] hover:bg-[#f1f2f1] border border-gray-200 focus:ring-2 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      <hr class="border-1 border-[#1D4ED8]" />
+
+      <!-- Modal Body -->
+      <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <fieldset [formGroup]="clientForm" class="grid grid-cols-6 gap-3" id="addForm">
+          <!-- Name -->
+          <input
+            id="name"
+            class="mb-3 col-span-6 sm:col-span-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="text"
+            placeholder="Nom de client *"
+            formControlName="name"
+            required
+          />
+          <!-- Responsable -->
+          <input
+            id="responsable"
+            class="mb-3 col-span-6 sm:col-span-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="text"
+            placeholder="Nom de responsable *"
+            formControlName="responsable"
+            required
+          />
+          <!-- Numéro de marché -->
+          <input
+            id="numMarche"
+            class="mb-3 col-span-6 sm:col-span-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="number"
+            placeholder="Numéro de marché*"
+            formControlName="numMarche"
+            required
+          />
+          <!-- Numéro de compte -->
+          <input
+            id="numContact"
+            class="mb-3 col-span-6 sm:col-span-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="number"
+            placeholder="N° Contrat*"
+            formControlName="numContrat"
+            required
+          />
+          <!-- Titre de marché -->
+          <input
+            id="titre"
+            class="mb-3 col-span-6 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="text"
+            placeholder="Titre de marché*"
+            formControlName="titre"
+            required
+          />
+          <!-- Email -->
+          <input
+            id="email"
+            class="mb-3 col-span-6 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="email"
+            placeholder="Email de client *"
+            formControlName="email"
+            required
+          />
+          <input
+            id="phone"
+            class="mb-3 col-span-6 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="tel"
+            placeholder="Téléphone de client *"
+            formControlName="phone"
+            required
+          />
+          <!-- Address -->
+          <textarea
+            id="address"
+            class="mb-3 col-span-6 p-2.5 text-sm text-gray-900 bg-white rounded border border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+            rows="4"
+            placeholder="Adresse de client *"
+            formControlName="address"
+            required
+          ></textarea>
+          <!-- Statut -->
+          <label
+            class="mb-2 col-span-6 block sm:col-span-1 leading-10 text-sm font-medium text-gray-900 me-9"
+            >Statut*
+          </label>
+          <p-selectButton
+            class="col-span-6 sm:col-span-3"
+            [options]="statusOptions"
+            formControlName="status"
+            optionLabel="label"
+            optionValue="value"
+          />
+        </fieldset>
+      </div>
+
+      <!-- Modal Actions -->
+      <div class="flex items-center justify-center gap-4 p-4 bg-[#ECF1F7]">
+        <button
+          (click)="closeModal()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-[#64748B] hover:text-white border border-[#64748B] hover:bg-[#64748B] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-times"></i>
+          Annuler
+        </button>
+
+        <button
+          (click)="addClient()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-white border border-[#3B82F6] bg-[#3B82F6] hover:bg-[#295191] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-plus"></i>
+          Ajouter
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+}
+
+<!-- Modal Edit or View -->
+@if(currentModalAction() === 'Edit' || currentModalAction() === 'View') {
+<p-dialog
+  [modal]="true"
+  [visible]="currentModalAction() === 'Edit' || currentModalAction() === 'View'"
+  [style]="{ 'max-width': '40rem' }"
+  [responsive]="true"
+  [dismissableMask]="true"
+  (onHide)="closeModal()"
+>
+  <ng-template pTemplate="headless">
+    <div class="flex flex-col bg-white rounded-lg overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-4">
+        <div class="text-[#1E3A8A] font-semibold text-base">
+          {{ currentModalAction() === "Edit" ? "Modifier" : "Afficher" }}
+          Client - #{{ selectedClient() ? selectedClient()?.clientId : "---" }}
+        </div>
+        <button
+          (click)="closeModal()"
+          class="text-gray-500 bg-[#F0F0F0] hover:bg-[#f1f2f1] border border-gray-200 focus:ring-2 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      <hr class="border-1 border-[#1D4ED8]" />
+
+      <!-- Modal Body -->
+      <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <fieldset
+          [formGroup]="clientForm"
+          [disabled]="currentModalAction() === 'View'"
+          class="grid grid-cols-6 gap-3"
+        >
+          <!-- Name -->
+          <input
+            id="name"
+            class="mb-3 col-span-6 sm:col-span-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+            type="text"
+            placeholder="Nom de client *"
+            formControlName="name"
+            required
+          />
+          <!-- Responsable -->
+          <input
+            id="responsable"
+            class="mb-3 col-span-6 sm:col-span-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="text"
+            placeholder="Nom de responsable *"
+            formControlName="responsable"
+            required
+          />
+          <!-- Numéro de marché -->
+          <input
+            id="numMarche"
+            class="mb-3 col-span-6 sm:col-span-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+            type="number"
+            placeholder="Numéro de marché*"
+            formControlName="numMarche"
+            required
+          />
+          <!-- Numéro de compte -->
+          <input
+            id="numContact"
+            class="mb-3 col-span-6 sm:col-span-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="number"
+            placeholder="N° Contrat*"
+            formControlName="numContrat"
+            required
+          />
+          <!-- Titre de marché -->
+          <input
+            id="titre"
+            class="mb-3 col-span-6 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            placeholder="Titre de marché*"
+            type="text"
+            formControlName="titre"
+            required
+          />
+          <!-- Email -->
+          <input
+            id="email"
+            class="mb-3 col-span-6 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="email"
+            placeholder="Email de client *"
+            formControlName="email"
+            required
+          />
+          <input
+            id="phone"
+            class="mb-3 col-span-6 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+            type="tel"
+            placeholder="Téléphone de client *"
+            formControlName="phone"
+            required
+          />
+          <!-- Address -->
+          <textarea
+            id="address"
+            class="mb-3 col-span-6 p-2.5 text-sm text-gray-900 bg-white rounded border border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+            rows="4"
+            placeholder="Adresse de client *"
+            formControlName="address"
+            required
+          ></textarea>
+          <!-- Statut -->
+          <label
+            class="mb-2 col-span-6 block sm:col-span-1 leading-10 text-sm font-medium text-gray-900 me-5"
+            >Statut* :</label
+          >
+          <p-selectButton
+            class="col-span-6 sm:col-span-3"
+            [options]="statusOptions"
+            formControlName="status"
+            optionLabel="label"
+            optionValue="value"
+          />
+        </fieldset>
+      </div>
+      <!-- Modal Actions -->
+      <div class="flex items-center justify-center gap-4 p-4 bg-[#ECF1F7]">
+        <button
+          (click)="closeModal()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-[#64748B] hover:text-white border border-[#64748B] hover:bg-[#64748B] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-times"></i>
+          Annuler
+        </button>
+
+        @if(currentModalAction() === "Edit") {
+        <button
+          (click)="editClient()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-white border border-green-500 bg-green-500 hover:bg-green-600 focus:ring-2 focus:outline-none focus:ring-green-600 gap-4 rounded"
+        >
+          <i class="pi pi-pencil"></i>
+          Modifier
+        </button>
+        }
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+}
+
+<!-- Modal Delete -->
+@if(currentModalAction() === 'Delete') {
+<p-dialog
+  [modal]="true"
+  [visible]="currentModalAction() === 'Delete'"
+  [style]="{ 'min-width': '30rem' }"
+>
+  <ng-template pTemplate="headless">
+    <div class="flex flex-col bg-white rounded-lg overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-4">
+        <div class="text-[#1E3A8A] font-semibold text-base">
+          Supprimer Client - Client - #{{
+            selectedClient() ? selectedClient()?.clientId : "---"
+          }}
+        </div>
+        <button
+          (click)="closeModal()"
+          class="text-gray-500 bg-[#F0F0F0] hover:bg-[#f1f2f1] border border-gray-200 focus:ring-2 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      <hr class="border-1 border-[#1D4ED8]" />
+
+      <!-- Modal Body -->
+      <div class="py-10 flex gap-4 items-center justify-center text-[#1E293B]">
+        <i class="pi pi-exclamation-triangle"></i>
+        <div class="text-base font-medium">
+          Êtes-vous sûr de vouloir supprimer ce client ?
+        </div>
+      </div>
+      <!-- Modal Actions -->
+      <div class="flex items-center justify-center gap-4 p-4 bg-[#ECF1F7]">
+        <button
+          (click)="closeModal()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-[#64748B] hover:text-white border border-[#64748B] hover:bg-[#64748B] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-times"></i>
+          Annuler
+        </button>
+
+        <button
+          (click)="deleteClient()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-white border border-[##EF4444] bg-[#EF4444] hover:bg-[#ef4444df] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-trash"></i>
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+}

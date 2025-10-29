@@ -1,0 +1,41 @@
+::ng-deep .p-selectbutton .p-button {
+  width: 160px;
+  height: 40px;
+  font-size: 14px;
+}
+
+::ng-deep .p-selectbutton .p-button.p-highlight:hover {
+  background: #2563EB;
+  border-color: #2563EB;;
+  color: #ffffff;
+}
+
+::ng-deep .p-selectbutton .p-button.p-highlight {
+  background: #2563EB;
+  border-color: #2563EB;
+  color: #ffffff;
+}
+
+input:focus,
+select:focus,
+button:focus,
+textarea:focus {
+  outline: none;
+}
+
+fieldset:disabled>input,
+fieldset:disabled>div>input,
+fieldset:disabled>textarea,
+fieldset:disabled>select,
+fieldset:disabled>div>select,
+fieldset:disabled>button {
+  background-color: rgb(248 250 252 / 1);
+}
+
+::ng-deep .p-selectbutton .p-button .p-button-label {
+  font-weight: normal;
+}
+/* bold to the selected button */
+::ng-deep .p-selectbutton .p-button.p-highlight .p-button-label {
+  font-weight: bold;
+}

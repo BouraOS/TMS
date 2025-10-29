@@ -1,0 +1,51 @@
+<div class="sidebar-container">
+ <!-- Button to control Sidebar opening -->
+ <div
+ class="sidebar-button-container close-sidebar-button"
+ (click)="close()"
+ [ngClass]="{ hidden: sidebarService.closed() }"
+>
+ <i class="pi pi-angle-left" style="color: #262c2e"></i>
+</div>
+<div
+ class="sidebar-button-container open-sidebar-button hidden"
+ (click)="open()"
+ [ngClass]="{ hidden: !sidebarService.closed() }"
+>
+ <i class="pi pi-angle-right" style="color: #262c2e"></i>
+</div>
+
+  <!-- Sidebar Content -->  
+  <aside class="sidebar" [ngClass]="{ 'close-sidebar': sidebarService.closed() }">
+    <div style="width: 250px">
+      <!-- Sidebar Header - Logo -->
+      <div class="sidebar-header">
+        <img src="../../../assets/svg/itroad-group-logo.svg" />
+      </div>
+      <!-- Sidebar Navigation -->
+      <div class="sidebar-navigation">
+        <!-- Normal User Navigation -->
+        @for (item of userNavigation; track item.route) {
+        <div class="navigation-item">
+          <a [routerLink]="item.route" routerLinkActive="active">
+            <span [class]="item.icon"></span>
+            <span>{{ item.label }}</span>
+          </a>
+        </div>
+        }
+        <p-divider />
+        <!-- Only Admin NAvigation -->
+        @if (userRole.includes('ADMIN')) {
+          @for (item of adminNavigation; track item.route) {
+          <div class="navigation-item">
+            <a [routerLink]="item.route" routerLinkActive="active">
+              <span [class]="item.icon"></span>
+              <span>{{ item.label }}</span>
+            </a>
+          </div>
+         }
+        }
+      </div>
+    </div>
+  </aside>
+</div>

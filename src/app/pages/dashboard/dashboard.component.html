@@ -1,0 +1,23 @@
+<div class="flex h-svh">
+  <!-- Sidebar -->
+  <app-sidebar />
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full min-h-screen">
+    <div class="w-full flex items-center justify-end gap-6 px-8 py-4">
+      <div class="font-medium">{{ username() }}</div>
+      <button (click)="menu.toggle($event)" class="flex items-center">
+        <p-avatar image="{{ '../../../' + avatar() }}" styleClass="mr-2" size="large" shape="circle" />
+        <i class="pi pi-angle-down"></i>
+      </button>
+      <p-menu #menu [model]="items" [popup]="true" />
+    </div>
+    <div class="px-8">
+      <app-spinner></app-spinner>
+      <div class="containerr pb-8" [ngClass]="sidebarService.closed() ? 'ml-0' : 'ml-64'">
+        <router-outlet />
+      </div>
+
+    </div>
+  </main>
+</div>

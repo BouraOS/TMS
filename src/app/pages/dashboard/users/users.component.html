@@ -1,0 +1,714 @@
+<h1 class="m-0 text-3xl font-bold text-truncate text-[#1d4ed8] uppercase">
+  Utilisateurs
+</h1>
+
+<!-- Search / Filter  -->
+<div class="my-6 flex justify-between items-center">
+  <div class="flex items-center gap-3">
+    <!--  Ajouter Tache boutton -->
+    <button
+      (click)="openAddUserModal()"
+      type="button"
+      class="text-white text-sm bg-blue-700 hover:bg-blue-800 focus:ring-2 focus:outline-none focus:ring-blue-800 font-medium rounded px-5 py-3 text-center inline-flex items-center gap-2 w-[200px]"
+    >
+      <svg
+        class="size-5 stroke-2"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="1.5"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M12 4.5v15m7.5-7.5h-15"
+        />
+      </svg>
+      Ajouter Utilisateur
+    </button>
+
+    <!-- Search -->
+    <div class="flex relative w-[250px]">
+      <input
+        #search
+        [(ngModel)]="searchQuery" 
+        type="search"
+        id="search"
+        class="block px-3 py-2.5 w-full text-sm text-gray-900 bg-white rounded border-2 border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+        placeholder="Rechercher"
+        pInputText
+        type="text"
+      />
+      <button
+        (click)="onSearch()"
+        type="submit"
+        class="absolute top-0 end-0 px-4 h-full text-xs font-medium text-white bg-blue-700 rounded-e-md border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300"
+      >
+        <svg
+          class="h-4 stroke-2"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 20 20"
+        >
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <!-- Filter by projects -->
+    <select
+      (change)="onProjectChange($event.target)"
+      name="projets"
+      id="projets"
+      class="w-[150px] bg-white text-sm text-blue-900 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 block px-3 py-2.5"
+    >
+      <option value="" selected disabled>Projets</option>
+      <option value=""  class="special">Tous</option>
+      <option *ngFor="let option of projectsOptions()" [value]="option.projectId">
+        {{ option.name }}
+      </option>
+    </select>
+
+    <!-- filtre par clients -->
+    <select
+      (change)="onClientChange($event.target)"
+      name="clients"
+      id="clients"
+      class="w-[150px] bg-white text-sm text-blue-900 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 block px-3 py-2.5"
+  >
+      <option value="" selected disabled>Clients</option>
+      <option value="" class="special">Tous</option>
+      <option *ngFor="let client of clientsOptions()" [value]="client.clientId">
+        {{ client.name }}
+      </option>
+    </select>
+
+    <!-- Filter by Status -->
+    <select
+      (change)="onStatusChange($event.target)"
+      name="status"
+      id="status"
+      class="w-[150px] bg-white text-sm text-blue-900 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 block px-3 py-2.5"
+    >
+      <option value="" selected disabled>Statut</option>
+      <option value="" class="special">Tous</option>
+      <option *ngFor="let option of statusOptions" [value]="option.value">
+        {{ option.label }}
+      </option>
+    </select>
+
+    <!-- export -->
+    <button
+      (click)="exportToExcel()"
+      pTooltip="Export"
+      tooltipPosition="top"
+      class="min-w-10 h-10 bg-sky-400 flex justify-center items-center rounded hover:bg-sky-500 focus:ring-2 focus:outline-none focus:ring-sky-500"
+    >
+      <svg
+        class="h-4 w-4 text-white"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        stroke-width="1.5"
+        stroke="currentColor"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M11.47 2.47a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06l-3.22-3.22V16.5a.75.75 0 0 1-1.5 0V4.81L8.03 8.03a.75.75 0 0 1-1.06-1.06l4.5-4.5ZM3 15.75a.75.75 0 0 1 .75.75v2.25a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V16.5a.75.75 0 0 1 1.5 0v2.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V16.5a.75.75 0 0 1 .75-.75Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<p-toast position="bottom-left" key="bl"></p-toast>
+
+<!-- Table -->
+<p-table
+  #dt
+  [value]="users"
+  styleClass="p-datatable-sm border rounded-lg overflow-hidden"
+  [tableStyle]="{
+        'min-width': '80rem',
+      }"
+  dataKey="id"
+  [paginator]="true"
+  [rows]="size"
+  [totalRecords]="totalRecords"
+  [lazy]="true"
+  responsiveLayout="scroll"
+  (onPage)="onPageChange($event)"
+  [rowsPerPageOptions]="[10, 25, 50]"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="Afficher {first} à {last} sur {totalRecords} lignes"
+  [globalFilterFields]="['nom', 'prenom', 'email', 'poste', 'telephone', 'role']"
+>
+  <ng-template pTemplate="header" class="bg-white">
+    <tr>
+      <th pSortableColumn="nom" class="w-[200px] bg-white p-4">
+        Nom <p-sortIcon field="nom" />
+      </th>
+      <th pSortableColumn="prenom" class="w-[200px] bg-white p-4">
+        Prénom <p-sortIcon field="prenom" />
+      </th>
+      <th class="w-[200px] bg-white p-4">Poste</th>
+      <th class="w-[200px] bg-white p-4">Email</th>
+      <th class="w-[200px] bg-white p-4">Téléphone</th>
+      <th pSortableColumn="role" class="text-center w-[150px] bg-white p-4">
+        Rôle <p-sortIcon field="role" />
+      </th>
+      <th class="text-center w-[100px] bg-white p-4">Statut</th>
+      <th class="w-[100px] bg-white p-4"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-user>
+    <tr>
+      <td class="font-medium text-sm p-4">{{ user.lastName }}</td>
+      <td class="font-medium text-sm p-4">{{ user.firstName }}</td>
+      <td class="font-medium text-sm p-4">{{ user.userPoste }}</td>
+      <td class="font-medium text-sm p-4">{{ user.email }}</td>
+      <td class="font-medium text-sm p-4">{{ user.phone }}</td>
+      <td class="text-center text-sm py-4">
+        <div
+          class="border-2 border-[#89A7E0] px-4 py-1 rounded-lg text-center text-[#2E5AAC] font-medium text-sm"
+        >
+          {{ helperService.mapRole(user.roleType) }}
+        </div>
+      </td>
+      <td class="text-center text-sm py-4">
+        <div
+          class="mx-auto w-24 py-2 px-4 text-center text-xs font-semibold text-white uppercase rounded-lg"
+          [ngClass]="{ 
+          'bg-green-500' : user.status === 'ENABLED',
+          'bg-gray-400' : user.status === 'DISABLED',
+        }"
+        >
+          {{ helperService.mapStatus(user.status) }}
+        </div>
+      </td>
+      <td class="text-center font-medium text-sm py-4">
+        <div class="flex items-center space-x-2 justify-center">
+          <button
+            pTooltip="Modifier"
+            tooltipPosition="top"
+            (click)="openEditUserModal(user)"
+            class="text-[#166534] bg-[#E1FCEB] hover:bg-[#B1E3C3] border border-[#B1E3C3] focus:ring-1 focus:outline-none focus:ring-[#B1E3C3] font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+          >
+            <i class="pi pi-pencil"></i>
+          </button>
+          <button
+            pTooltip="Attribuer"
+            tooltipPosition="top"
+            (click)="openAssignProjectToUserModal(user)"
+            class="text-orange-600 bg-yellow-50 hover:bg-yellow-200 border border-orange-200 focus:ring-1 focus:outline-none focus:ring-orange-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+          >
+            <i class="pi pi-tag"></i>
+          </button>
+          <!-- <button
+            pTooltip="Afficher"
+            tooltipPosition="top"
+            (click)="openViewUserModal(user)"
+            class="text-[#0EA5E9] bg-[#EAF7FF] hover:bg-[#CED9F7] border border-[#CED9F7] focus:ring-1 focus:outline-none focus:ring-[#CED9F7] font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+          >
+            <i class="pi pi-eye"></i>
+          </button> -->
+          <button
+          pTooltip="Supprimer"
+          tooltipPosition="top"
+          (click)="openDeleteUserModal(user)"
+          class="text-[#B91C1C] bg-[#FFDCDC] hover:bg-[#E3B1B1] border border-[#E3B1B1] focus:ring-1 focus:outline-none focus:ring-[#E3B1B1] font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+        >
+          <i class="pi pi-trash"></i>
+        </button>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+
+<!-- Modal Add -->
+@if(currentModalAction() === 'Add') {
+<p-dialog
+  [modal]="true"
+  [visible]="currentModalAction() === 'Add'"
+  [style]="{ 'min-width': '35rem' }"
+>
+  <ng-template pTemplate="headless">
+    <div class="flex flex-col bg-white rounded-lg overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-4">
+        <div class="text-[#1E3A8A] font-semibold text-base">
+          Ajouter Nouveau Utilisateur
+        </div>
+        <button
+          (click)="closeModal()"
+          class="text-gray-500 bg-[#F0F0F0] hover:bg-[#f1f2f1] border border-gray-200 focus:ring-2 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      <hr class="border-1 border-[#1D4ED8]" />
+
+      <!-- Modal Body -->
+      <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <form
+          [formGroup]="addUserForm"
+        >
+          <!-- Username -->
+          <div class="flex gap-2">
+            <!-- Nom -->
+            <input
+              type="text"
+              id="nom"
+              class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+              placeholder="Nom d'utilisateur *"
+              formControlName="lastName"
+              required
+             />
+             <!-- Prénom -->
+             <input
+               type="text"
+               id="prenom"
+               class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+               placeholder="Prénom d'utilisateur *"
+               formControlName="firstName"
+               required
+             />
+           </div>
+           <div class="flex gap-2">
+             <!-- Poste -->
+            <input
+              type="text"
+              id="poste"
+              class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+              placeholder="Poste d'utilisateur *"
+              formControlName="userPoste"
+              required
+            />
+            <!-- Role -->
+            <select
+              name="role"
+              id="role"
+              formControlName="roleType"
+              class="mb-3 bg-white text-blue-900 border border-gray-300 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+            >
+              <option value="" selected disabled>Rôle d'utilisateur *</option>
+              <option *ngFor="let option of roleOptions" [value]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+           </div>
+           <div class="flex gap-2">
+            <!-- Matricule -->
+            <input
+              type="text"
+              id="matricule"
+              class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+              placeholder="Matricule d'utilisateur *"
+              formControlName="matricule"
+              required
+            />
+            <!-- Téléphone -->
+            <input
+              type="tel"
+              id="phone"
+              class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+              placeholder="Téléphone d'utilisateur *"
+              formControlName="phone"
+              required
+            />
+          </div>
+          <!-- Email -->
+          <input
+            type="email"
+            id="user-email"
+            class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+            placeholder="Email d'utilisateur *"
+            formControlName="email"
+            required
+          />
+          <!-- Password -->
+          <!-- <div class="relative w-full h-10 mb-3	">
+            <div
+              class="flex justify-center items-center p-2.5 gap-1.5 absolute border-2 border-slate-200 bg-slate-200 h-full rounded-s-none rounded inset-y-0 end-0 top-0 pointer-events-none outline-none"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-slate-800  ">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+              </svg>            
+              <span class="text-slate-800  ">Copie</span>
+            </div>
+            <input
+              type="password"
+              id="password"
+              class="h-10 bg-white border leading-none border-slate-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5  "
+              placeholder="Mot de passe d'utilisateur *"
+              formControlName="password"
+              required
+            />
+          </div> -->
+          <!-- Statut -->
+          <div class="card flex justify-content-center items-center">
+            <label class="mb-2 block text-sm font-medium text-gray-900 me-5">Statut* :</label>
+            <p-selectButton  [ngStyle]="{'width': '500px'}"
+              [options]="statusOptions" 
+              optionLabel="label" 
+              optionValue="value"
+              formControlName="status"
+              />
+          </div>
+        </form>
+      </div>
+
+      <!-- Modal Actions -->
+      <div class="flex items-center justify-center gap-4 p-4 bg-[#ECF1F7]">
+        <button
+          (click)="closeModal()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-[#64748B] hover:text-white border border-[#64748B] hover:bg-[#64748B] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-times"></i>
+          Annuler
+        </button>
+
+        <button
+          (click)="addUser()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-white border border-[#3B82F6] bg-[#3B82F6] hover:bg-[#295191] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-plus"></i>
+          Ajouter
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+}
+
+<!-- Modal Edit -->
+@if(currentModalAction() === 'Edit' || currentModalAction() === 'View') {
+<p-dialog
+  [modal]="true"
+  [visible]="currentModalAction() === 'Edit' || currentModalAction() === 'View'"
+  [style]="{ 'min-width': '35rem' }"
+>
+  <ng-template pTemplate="headless">
+    <div class="flex flex-col bg-white rounded-lg overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-4">
+        <div class="text-[#1E3A8A] font-semibold text-base">
+          {{ currentModalAction() === "Edit" ? "Modifier" : "Afficher" }}
+          Utilisateur - #{{ selectedUser() ? selectedUser()?.userId : "---" }}
+        </div>
+        <button
+          (click)="closeModal()"
+          class="text-gray-500 bg-[#F0F0F0] hover:bg-[#f1f2f1] border border-gray-200 focus:ring-2 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      <hr class="border-1 border-[#1D4ED8]" />
+
+      <!-- Modal Body -->
+      <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <fieldset
+          [formGroup]="addUserForm"
+          [disabled]="currentModalAction() === 'View'">
+          <!-- Username -->
+          <div class="flex gap-2">
+            <!-- Nom -->
+            <input
+              type="text"
+              id="nom"
+              class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+              placeholder="Nom d'utilisateur *"
+              formControlName="lastName"
+              required
+             />
+             <!-- Prénom -->
+             <input
+               type="text"
+               id="prenom"
+               class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+               placeholder="Prénom d'utilisateur *"
+               formControlName="firstName"
+               required
+             />
+           </div>
+           <div class="flex gap-2">
+            <!-- Poste -->
+           <input
+             type="text"
+             id="poste"
+             class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+             placeholder="Poste d'utilisateur *"
+             formControlName="userPoste"
+             required
+           />
+           <!-- Role -->
+           <select
+             name="role"
+             id="role"
+             formControlName="roleType"
+             class="mb-3 bg-white text-blue-900 border border-gray-300 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+           >
+             <option value="" selected disabled>Rôle d'utilisateur *</option>
+             <option *ngFor="let option of roleOptions" [value]="option.value">
+               {{ option.label }}
+             </option>
+           </select>
+          </div>
+          <div class="flex gap-2">
+           <!-- Matricule -->
+           <input
+             type="text"
+             id="matricule"
+             class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+             placeholder="Matricule d'utilisateur *"
+             formControlName="matricule"
+             required
+           />
+           <!-- Téléphone -->
+           <input
+             type="tel"
+             id="phone"
+             class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+             placeholder="Téléphone d'utilisateur *"
+             formControlName="phone"
+             required
+           />
+         </div>
+         <!-- Email -->
+         <input
+           type="email"
+           id="user-email"
+           class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+           placeholder="Email d'utilisateur *"
+           formControlName="email"
+           required
+         />
+          <!-- Password -->
+          <!-- <div class="relative w-full h-10 mb-3	">
+            <div
+              class="flex justify-center items-center p-2.5 gap-1.5 absolute border-2 border-slate-200 bg-slate-200 h-full rounded-s-none rounded inset-y-0 end-0 top-0 pointer-events-none outline-none"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-slate-800  ">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 0 1 1.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 0 0-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 0 1-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 0 0-3.375-3.375h-1.5a1.125 1.125 0 0 1-1.125-1.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H9.75" />
+              </svg>            
+              <span class="text-slate-800  ">Copie</span>
+            </div>
+            <input
+              type="password"
+              id="password"
+              class="h-10 bg-white border leading-none border-slate-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+              placeholder="Mot de passe d'utilisateur *"
+              required
+            />
+          </div> -->
+          <!-- Statut -->
+          <div class="card flex justify-content-center items-center">
+            <label class="mb-2 block text-sm font-medium text-gray-900 me-5">Statut* :</label>
+            <p-selectButton 
+              [options]="statusOptions" 
+              formControlName="status"
+              optionLabel="label" 
+              optionValue="value" />
+          </div>
+        </fieldset>
+      </div>
+      <!-- Modal Actions -->
+      <div class="flex items-center justify-center gap-4 p-4 bg-[#ECF1F7]">
+        <button
+          (click)="closeModal()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-[#64748B] hover:text-white border border-[#64748B] hover:bg-[#64748B] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-times"></i>
+          Annuler
+        </button>
+
+        @if(currentModalAction() === "Edit") {
+        <button
+          (click)="editUser()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-white border border-[#3B82F6] bg-[#3B82F6] hover:bg-[#295191] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-pencil"></i>
+          Modifier
+        </button>
+        }
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+}
+
+<!-- Modal Assign -->
+@if(currentModalAction() === 'Assign') {
+<p-dialog
+  [modal]="true"
+  [visible]="currentModalAction() === 'Assign'"
+  [style]="{ 'min-width': '35rem' }"
+>
+  <ng-template pTemplate="headless">
+    <div class="flex flex-col bg-white rounded-lg overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-4">
+        <div class="text-[#1E3A8A] font-semibold text-base">
+          Attribuer un projet à un utilisateur #{{
+            selectedUser() ? selectedUser()?.userId : "---"
+          }}
+        </div>
+        <button
+          (click)="closeModal()"
+          class="text-gray-500 bg-[#F0F0F0] hover:bg-[#f1f2f1] border border-gray-200 focus:ring-2 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      <hr class="border-1 border-[#1D4ED8]" />
+
+      <!-- Modal Body -->
+      <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+        <form [formGroup]="assignUserForm" (submit)="assignProjectToUser()" class="flex gap-2">
+          <!-- Client -->
+          <select
+            id="clients"
+            class="mb-3 bg-white text-blue-900 border border-gray-300 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+            (change)="onModalClientChange($event)"
+            formControlName="client"
+            >
+            <option value="" selected disabled>Clients</option>
+            <option *ngFor="let client of assignClientsOptions" [value]="client.clientId">
+              {{ client.clientName }}
+            </option>
+          </select>
+          <!-- Projet -->
+          <select
+            (change)="onModalProjectChange($event)"
+            formControlName="project"
+            name="role"
+            id="role"
+            class="mb-3 bg-white text-blue-900 border border-gray-300 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+          >
+            <option value="" selected disabled>Projets</option>
+            <option *ngFor="let option of assignProjectsOptions()" [value]="option.projectId">
+              {{ option.projectName }}
+            </option>
+          </select>
+          <!-- Plus Button -->
+          <button type="submit" class=" h-[40px] w-[40px] text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded text-sm p-2.5 text-center inline-flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+              <path fill-rule="evenodd" d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
+            </svg>            
+          </button>
+        </form>
+        <p class="text-sm text-gray-600 font-medium mb-3">Projets Affecté</p>
+        <!-- Projects list -->
+        <div class="flex flex-col gap-3">
+          <div class="flex gap-2" *ngFor="let project of existingProjects()">
+            <div class="bg-slate-200 h-[40px] ps-3 py-2 flex-1"><p class="text-gray-700">{{ (project.client.name || project.client.responsable) | truncate : 24 }}</p></div>
+            <div class="bg-slate-200 h-[40px] ps-3 py-2 flex-1"><p class="text-gray-700">{{ project.name | truncate : 24 }}</p></div>
+            <button (click)="removeProject(project)" type="button" class=" h-[40px] w-[40px] text-white bg-red-500 hover:bg-red-600 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded text-sm p-2.5 text-center inline-flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+              </svg>                      
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Actions -->
+      <div class="flex items-center justify-center gap-4 p-4 bg-[#ECF1F7]">
+        <button
+          (click)="closeModal()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-[#64748B] hover:text-white border border-[#64748B] hover:bg-[#64748B] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-times"></i>
+          Annuler
+        </button>
+
+        <button
+          (click)="assignUserToProject()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-white border border-[#6DE99B] bg-[#6DE99B] hover:bg-[#76f4a4] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-tag"></i>
+          Attribuer
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+}
+
+
+<!-- Modal Delete -->
+@if(currentModalAction() === 'Delete') {
+  <p-dialog
+    [modal]="true"
+    [visible]="currentModalAction() === 'Delete'"
+    [style]="{ 'min-width': '30rem' }"
+  >
+    <ng-template pTemplate="headless">
+      <div class="flex flex-col bg-white rounded-lg overflow-hidden">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between p-4">
+          <div class="text-[#1E3A8A] font-semibold text-base">
+            Supprimer Utilisateur - {{
+              selectedUser() ? selectedUser()?.lastName + " " + selectedUser()?.firstName : "---"
+            }}
+          </div>
+          <button
+            (click)="closeModal()"
+            class="text-gray-500 bg-[#F0F0F0] hover:bg-[#f1f2f1] border border-gray-200 focus:ring-2 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+          >
+            <i class="pi pi-times"></i>
+          </button>
+        </div>
+        <hr class="border-1 border-[#1D4ED8]" />
+  
+        <!-- Modal Body -->
+        <div class="py-10 flex gap-4 items-center justify-center text-[#1E293B]">
+          <i class="pi pi-exclamation-triangle"></i>
+          <div class="text-base font-medium">
+            Êtes-vous sûr de vouloir supprimer cet utilisateur ?
+          </div>
+        </div>
+        <!-- Modal Actions -->
+        <div class="flex items-center justify-center gap-4 p-4 bg-[#ECF1F7]">
+          <button
+            (click)="closeModal()"
+            type="button"
+            class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-[#64748B] hover:text-white border border-[#64748B] hover:bg-[#64748B] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+          >
+            <i class="pi pi-times"></i>
+            Annuler
+          </button>
+  
+          <button
+            (click)="deleteUser()"
+            type="button"
+            class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-white border border-[##EF4444] bg-[#EF4444] hover:bg-[#ef4444df] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+          >
+            <i class="pi pi-trash"></i>
+            Supprimer
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </p-dialog>
+  }
+  

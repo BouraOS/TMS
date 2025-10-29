@@ -1,0 +1,687 @@
+<h1 class="m-0 text-3xl font-bold text-truncate text-[#1d4ed8] uppercase">
+  Timesheet
+</h1>
+
+<!-- Search / Filter  -->
+<div class="w-full my-6 flex justify-between items-center">
+  <div class="flex items-center gap-3">
+    <!--  Ajouter Tache boutton -->
+    <ng-container *ngIf="userRole === 'DEVELOPER'">
+      <button 
+        (click)="openAddTaskModal()"
+        type="button"
+        class="text-white text-sm bg-blue-700 hover:bg-blue-800 focus:ring-2 focus:outline-none focus:ring-blue-800 font-medium rounded px-5 py-3 text-center inline-flex items-center gap-2 w-[200px]"
+      >
+        <svg
+          class="size-5 stroke-2"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 4.5v15m7.5-7.5h-15"
+          />
+        </svg>
+        Ajouter Tâche
+      </button>
+    </ng-container>
+
+    <!-- Search -->
+    <div class="flex relative w-[250px]">
+      <input
+        #search
+        type="search"
+        id="search"
+        class="block px-3 py-2.5 w-full text-sm text-gray-900 bg-white rounded border-2 border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+        placeholder="Rechercher"
+        [(ngModel)]="searchQuery" 
+        required
+      />
+      <button
+        class="absolute top-0 end-0 px-4 h-full text-xs font-medium text-white bg-blue-700 rounded-e-md border border-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300"
+        type="submit"
+        (click)="onSearch()"
+      >
+        <svg
+          class="h-4 stroke-2"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 20 20"
+        >
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3 pl-3">
+    <!-- Filter by projects -->
+    <select
+      (change)="onProjectChange($event.target)"
+      name="projets"
+      id="projets"
+      class="w-[150px] bg-white text-sm text-blue-900 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 block px-3 py-2.5"
+    >
+      <option value="" selected disabled>Projets</option>
+      <option value="" class="special">Tous</option>
+      <option *ngFor="let option of projectsOptions()" [value]="option.projectId">
+        {{ option.name }}
+      </option>
+    </select>
+    <ng-container *ngIf="userRole === 'ADMIN' || userRole === 'MANAGER'" >
+      <!-- filtre par clients -->
+      <select
+        (change)="onClientChange($event.target)"
+        name="clients"
+        id="clients"
+        class="w-[150px] bg-white text-sm text-blue-900 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 block px-3 py-2.5"
+      >
+        <option value="" selected disabled>Clients</option>
+        <option value="" class="special">Tous</option>
+        <option *ngFor="let client of clientsOptions()" [value]="client.clientId">
+          {{ client.name }}
+        </option>
+      </select>
+    </ng-container>
+
+    <ng-container *ngIf="userRole === 'ADMIN' || userRole === 'MANAGER'" >
+      <!-- Search by Employees -->
+      <div class="relative w-[250px]">
+        <div
+          class="absolute inset-y-0 start-0 flex items-center ps-3 pointer-events-none justify-center bg-slate-300 p-2 rounded-s w-10">
+          <svg class="size-7" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M11.6505 10.2009C11.0329 10.2009 10.4292 10.0178 9.91564 9.67465C9.40212 9.33153 9.00188 8.84383 8.76553 8.27324C8.52919 7.70265 8.46735 7.07478 8.58783 6.46904C8.70832 5.8633 9.00573 5.30689 9.44244 4.87018C9.87916 4.43346 10.4356 4.13606 11.0413 4.01557C11.647 3.89508 12.2749 3.95692 12.8455 4.19327C13.4161 4.42962 13.9038 4.82986 14.2469 5.34338C14.59 5.8569 14.7732 6.46064 14.7732 7.07824C14.7732 7.90643 14.4442 8.70069 13.8586 9.28631C13.273 9.87193 12.4787 10.2009 11.6505 10.2009ZM11.6505 5.20464C11.2799 5.20464 10.9177 5.31452 10.6096 5.5204C10.3015 5.72627 10.0613 6.01889 9.91952 6.36125C9.77772 6.7036 9.74061 7.08032 9.8129 7.44377C9.8852 7.80721 10.0636 8.14105 10.3257 8.40308C10.5877 8.66511 10.9215 8.84356 11.285 8.91585C11.6484 8.98814 12.0252 8.95104 12.3675 8.80923C12.7099 8.66742 13.0025 8.42728 13.2084 8.11916C13.4142 7.81105 13.5241 7.44881 13.5241 7.07824C13.5241 6.58133 13.3267 6.10477 12.9753 5.7534C12.624 5.40204 12.1474 5.20464 11.6505 5.20464Z"
+              fill="white" />
+            <path
+              d="M17.4795 16.0296C17.3146 16.0275 17.157 15.961 17.0403 15.8443C16.9237 15.7277 16.8572 15.5701 16.855 15.4051C16.855 13.7813 15.9723 12.6988 11.6506 12.6988C7.32877 12.6988 6.44609 13.7813 6.44609 15.4051C6.44609 15.5707 6.38029 15.7296 6.26317 15.8467C6.14605 15.9638 5.98719 16.0296 5.82156 16.0296C5.65592 16.0296 5.49707 15.9638 5.37994 15.8467C5.26282 15.7296 5.19702 15.5707 5.19702 15.4051C5.19702 11.4497 9.71866 11.4497 11.6506 11.4497C13.5824 11.4497 18.1041 11.4497 18.1041 15.4051C18.1019 15.5701 18.0354 15.7277 17.9188 15.8443C17.8021 15.961 17.6445 16.0275 17.4795 16.0296Z"
+              fill="white" />
+            <path
+              d="M6.92076 10.8751H6.65429C5.99174 10.8111 5.38177 10.4865 4.95857 9.97268C4.53537 9.4589 4.33359 8.79804 4.39764 8.13549C4.46168 7.47295 4.7863 6.86298 5.30008 6.43977C5.81386 6.01657 6.47472 5.81479 7.13727 5.87884C7.22222 5.88249 7.30553 5.90345 7.3821 5.94044C7.45867 5.97742 7.52687 6.02965 7.58254 6.09393C7.63821 6.15821 7.68017 6.23317 7.70584 6.31424C7.73151 6.3953 7.74036 6.48075 7.73184 6.56536C7.72333 6.64996 7.69762 6.73193 7.65631 6.80625C7.61499 6.88057 7.55893 6.94567 7.49157 6.99756C7.42421 7.04945 7.34696 7.08704 7.26456 7.10802C7.18215 7.129 7.09634 7.13294 7.01236 7.11958C6.84981 7.10337 6.68565 7.12009 6.52971 7.16874C6.37376 7.21738 6.22921 7.29695 6.1047 7.40271C5.97824 7.50472 5.87334 7.63088 5.79614 7.77385C5.71894 7.91682 5.67097 8.07372 5.65504 8.23542C5.63782 8.39914 5.65335 8.56466 5.70074 8.72232C5.74812 8.87998 5.82641 9.02663 5.93104 9.15374C6.03567 9.28084 6.16454 9.38585 6.31016 9.46265C6.45577 9.53945 6.61522 9.5865 6.7792 9.60107C7.05028 9.62426 7.32166 9.56006 7.55362 9.41787C7.69497 9.33064 7.86518 9.30312 8.02681 9.34138C8.18844 9.37964 8.32825 9.48054 8.41548 9.62189C8.50272 9.76323 8.53023 9.93344 8.49197 10.0951C8.45371 10.2567 8.35281 10.3965 8.21147 10.4837C7.82525 10.7301 7.37874 10.8655 6.92076 10.8751Z"
+              fill="white" />
+            <path
+              d="M2.49075 15.4054C2.32578 15.4033 2.16818 15.3368 2.05152 15.2201C1.93486 15.1035 1.86837 14.9459 1.86621 14.7809C1.86621 12.5326 2.46576 11.0337 5.40524 11.0337C5.57088 11.0337 5.72973 11.0995 5.84686 11.2166C5.96398 11.3337 6.02978 11.4926 6.02978 11.6582C6.02978 11.8239 5.96398 11.9827 5.84686 12.0998C5.72973 12.217 5.57088 12.2828 5.40524 12.2828C3.44837 12.2828 3.11528 12.9073 3.11528 14.7809C3.11312 14.9459 3.04663 15.1035 2.92997 15.2201C2.81332 15.3368 2.65571 15.4033 2.49075 15.4054Z"
+              fill="white" />
+          </svg>
+        </div>
+        <input type="text" id="simple-search"
+          class="bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-12 p-2.5"
+          [formControl]="searchControl"
+          placeholder="Employées" required />
+      </div>
+    </ng-container>
+
+    <!-- Filter by Week -->
+    <div
+      pTooltip="Semaine courante"
+      tooltipPosition="top"
+      class="flex items-center rounded bg-slate-100 w-[375px]"
+    >
+      <div
+        class="flex items-center justify-center bg-slate-300 p-3 rounded-s w-10"
+      >
+        <svg
+          class="size-4 text-white"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5"
+          />
+        </svg>
+      </div>
+      <div
+        class="border border-[#d3d3d3] flex-1 flex items-center py-2 px-3 rounded-e bg-white h-10"
+      >
+        <button class="text-[#1e3a8a] text-sm" (click)="previousRange()">
+          <svg
+            class="size-4"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M15.75 19.5 8.25 12l7.5-7.5"
+            />
+          </svg>
+        </button>
+        <span class="flex-1 text-center text-sm">
+          {{ rangeLabel() }}
+        </span>
+        <button class="text-[#1e3a8a] text-sm" (click)="nextRange()">
+          <svg
+            class="size-4"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="m8.25 4.5 7.5 7.5-7.5 7.5"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Export -->
+    <button
+      (click)="exportTasks()"
+      pTooltip="Export"
+      tooltipPosition="top"
+      class="min-w-10 h-10 bg-sky-400 flex justify-center items-center rounded hover:bg-sky-500 focus:ring-2 focus:outline-none focus:ring-sky-500"
+    >
+      <svg
+        class="h-4 w-4 text-white"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        stroke-width="1.5"
+        stroke="currentColor"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M11.47 2.47a.75.75 0 0 1 1.06 0l4.5 4.5a.75.75 0 0 1-1.06 1.06l-3.22-3.22V16.5a.75.75 0 0 1-1.5 0V4.81L8.03 8.03a.75.75 0 0 1-1.06-1.06l4.5-4.5ZM3 15.75a.75.75 0 0 1 .75.75v2.25a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V16.5a.75.75 0 0 1 1.5 0v2.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V16.5a.75.75 0 0 1 .75-.75Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<p-toast position="bottom-left" key="bl"></p-toast>
+
+<!-- Table -->
+<p-table
+  dataKey="id"
+  #tasksTable
+  [value]="tasks()"
+  styleClass="p-datatable-sm border rounded-lg overflow-hidden"
+  [tableStyle]="{
+      'min-width': '80rem',
+    }"
+  [totalRecords]="totalRecords"
+  [paginator]="true"
+  [rows]="size"
+  [lazy]="true"
+  responsiveLayout="scroll"
+  (onPage)="onPageChange($event)"
+  [showCurrentPageReport]="true"
+  [rowsPerPageOptions]="[10, 25, 50]"
+  [showCurrentPageReport]="true"
+  currentPageReportTemplate="Afficher {first} à {last} sur {totalRecords} lignes"
+>
+  <ng-template pTemplate="header" class="bg-white">
+    <tr>
+      <th class="w-[300px] bg-white p-4">Tâche</th>
+      <th class="text-center w-[150px] bg-white p-4">Projet</th>
+      <th class="text-center w-[150px] bg-white p-4">Employées</th>
+      <th *ngFor="let day of weekDays" class="text-center bg-white p-4 w-[90px]">
+        <div>{{ day }}</div>
+        <div class="text-xs font-medium text-gray-500">
+          {{ formatFrenchDate(daysOfWeek[day.toLowerCase()])}}
+        </div>
+      </th>
+      <th class="text-center bg-white p-4 w-[95px]">
+        <div>Totale</div>
+        <div class="text-xs font-medium text-gray-500">Heures/Tâche</div>
+      </th>
+      <th class="w-[100px] bg-white p-4"></th>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-task>
+    <tr>
+      <td class="font-medium text-sm p-4">
+        {{ task.taskName | truncate : 80 }}
+      </td>
+      <td class="text-center text-sm py-4">
+        <div
+          class="border-2 border-[#89A7E0] px-4 py-1 rounded text-center text-[#2E5AAC] font-medium text-sm"
+        >
+          {{ task.projectName }}
+        </div>
+      </td>
+      <td class="font-medium text-sm p-4 text-center">{{ task.fullName }}</td>
+      <td 
+      *ngFor="let day of weekDays"
+        class="font-medium text-sm p-4 text-center" 
+        [ngClass]="{'bg-stone-100 font-bold': getHoursForDay(task, daysOfWeek[day.toLowerCase()]) == '00:00' }" 
+      > 
+        {{ getHoursForDay(task, daysOfWeek[day.toLowerCase()]) }}
+      <td class="text-center font-medium text-sm py-4">
+        {{ task.totalHoursPerWeek  }}
+      </td>
+      <td class="text-center font-medium text-sm py-4">
+        <div class="flex items-center space-x-2 justify-center">
+          <ng-container *ngIf="userRole === 'ADMIN' || userRole === 'MANAGER'">
+            <button
+              pTooltip="Afficher"
+              tooltipPosition="top"
+              (click)="openViewTaskModal(task)"
+              class="text-[#0EA5E9] bg-[#EAF7FF] hover:bg-[#CED9F7] border border-[#CED9F7] focus:ring-1 focus:outline-none focus:ring-[#CED9F7] font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+            >
+              <i class="pi pi-eye"></i>
+            </button>
+          </ng-container>
+          <ng-container *ngIf="userRole === 'DEVELOPER'">
+            <button
+              pTooltip="Modifier"
+              tooltipPosition="top"
+              (click)="openEditTaskModal(task)"
+              class="text-[#166534] bg-[#E1FCEB] hover:bg-[#B1E3C3] border border-[#B1E3C3] focus:ring-1 focus:outline-none focus:ring-[#B1E3C3] font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+            >
+              <i class="pi pi-pencil"></i>
+            </button>
+            <button
+              pTooltip="Supprimer"
+              tooltipPosition="top"
+              (click)="openDeleteTaskModal(task)"
+              class="text-[#B91C1C] bg-[#FFDCDC] hover:bg-[#E3B1B1] border border-[#E3B1B1] focus:ring-1 focus:outline-none focus:ring-[#E3B1B1] font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+            >
+              <i class="pi pi-trash"></i>
+            </button>
+            <button
+              pTooltip="Afficher"
+              tooltipPosition="top"
+              (click)="openViewTaskModal(task)"
+              class="text-[#0EA5E9] bg-[#EAF7FF] hover:bg-[#CED9F7] border border-[#CED9F7] focus:ring-1 focus:outline-none focus:ring-[#CED9F7] font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+            >
+              <i class="pi pi-eye"></i>
+            </button>
+          </ng-container>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="footer" let-task>
+    <tr>
+      <td class="font-bold text-base p-4 bg-[#ECF1F7]">{{ numberOfElements + ' Tâches' }}</td>
+      <td class="spy-4 bg-[#ECF1F7]"></td>
+      <td class="spy-4 bg-[#ECF1F7]"></td>
+      @for (dayOfWeek of weekRange(); track dayOfWeek.rest) {
+      <th class="text-center bg-[#ECF1F7] p-4 w-[95px]">
+        <div class="text-xs font-medium text-gray-500">
+          {{ dayOfWeek.day }}
+        </div>
+        <div class="mt-2 text-sm">
+          {{ (totalHoursDaily[dayOfWeek.day] ? totalHoursDaily[dayOfWeek.day] : '00:00') + ' h' }}
+        </div>
+      </th>
+      }
+      <th class="text-center bg-[#ECF1F7] p-4">
+        <div class="text-xs font-medium text-gray-500">Totale</div>
+        <div class="mt-2 text-sm">
+          {{ totalHoursPerWeek + ' h' }}
+        </div>
+      </th>
+      <td class="text-center font-medium text-sm py-4 bg-[#ECF1F7]"></td>
+    </tr>
+  </ng-template>
+</p-table>
+
+
+<!-- Modal Add -->
+@if(currentModalAction() === 'Add') {
+<p-dialog
+  [modal]="true"
+  [visible]="currentModalAction() === 'Add'"
+  [style]="{ 'min-width': '35rem' }"
+>
+  <ng-template pTemplate="headless">
+    <div class="flex flex-col bg-white rounded-lg overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-4">
+        <div class="text-[#1E3A8A] font-semibold text-base">
+          Ajouter Nouvelle Tâche
+        </div>
+        <button
+          (click)="closeModal()"
+          class="text-gray-500 bg-[#F0F0F0] hover:bg-[#f1f2f1] border border-gray-200 focus:ring-2 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      <hr class="border-1 border-[#1D4ED8]" />
+
+      <!-- Modal Body -->
+      <div class="text-center">
+        <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+          <fieldset [formGroup]="tasksForm" class="flex flex-col gap-3 mb-4">
+            <!-- task Name -->
+            <input
+              type="text"
+              id="name"
+              class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block p-2.5"
+              placeholder="Titre de la tâche*"
+              formControlName="taskName"
+              required
+            />
+            <!-- task Description -->
+            <textarea
+              id="message"
+              rows="4"
+              class="mb-3 p-2.5 text-sm text-gray-900 bg-white rounded border border-gray-300 focus:ring-blue-500 focus:border-blue-500"
+              placeholder="Description"
+              formControlName="taskDescription"
+            ></textarea>
+            <!-- project -->
+            <select
+              id="projets"
+              name="projets"
+              class="mb-3 bg-white text-blue-900 border border-gray-300 text-sm rounded focus:ring-blue-500 focus:border-blue-500 p-2.5"
+              formControlName="projectId"
+            >
+              <option value="" selected disabled>Projets</option>
+              <option *ngFor="let option of projectsOptions()" [value]="option.projectId">
+                {{ option.name }}
+              </option>
+            </select>
+            <p class="text-[#1E3A8A] font-semibold text-base text-left">Durée</p>
+            <!-- Sélection des timeLines -->
+            <div class="h-10 flex gap-2">
+              <div class="relative w-full h-10 flex-1">
+                <input
+                  type="time"
+                  placeholder="Durée*"
+                  class="h-10 bg-white border leading-none border-slate-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                  formControlName="hours"
+                  required
+                />
+              </div>
+              <div class="h-10 flex-1">
+                <input
+                  type="date"
+                  class="bg-white border leading-none border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                  formControlName="date"
+                  required
+                />
+              </div>
+              <!-- Bouton Plus -->
+              <button type="button" (click)="addTimeline()" class="h-[40px] w-[40px] text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded text-sm p-2.5 text-center inline-flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                  <path fill-rule="evenodd" d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
+                </svg>            
+              </button>
+            </div>
+            <div *ngIf="tasksForm.get('hours')?.hasError('timeOutOfRange')" class="flex items-center gap-1 text-red-500 text-left text-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+              </svg>              
+              <span >L'heure doit être comprise entre 00:00 et 08:00.</span>
+            </div>
+          </fieldset>
+          <!-- Liste des Durations Ajoutées -->
+          <div class="flex flex-col gap-3">
+            <div class="flex gap-2" *ngFor="let duration of timelines; let i = index">
+              <div class="bg-slate-200 h-[40px] px-3 py-2 flex-1 flex justify-between items-center">
+                <p class="text-gray-700">{{ duration.hours }}</p>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5 text-gray-700">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>                
+              </div>
+              <div class="bg-slate-200 h-[40px] px-3 py-2 flex-1 flex justify-between items-center">
+                <p class="text-gray-700">{{ duration.date }}</p>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5 text-gray-700">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                </svg>                
+              </div>
+              <!-- Bouton Supprimer -->
+              <button (click)="removeDuration(i)" type="button" class="h-[40px] w-[40px] text-white bg-red-500 hover:bg-red-600 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded text-sm p-2.5 text-center inline-flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                </svg>                      
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Actions -->
+      <div class="flex items-center justify-center gap-4 p-4 bg-[#ECF1F7]">
+        <button
+          (click)="closeModal()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-[#64748B] hover:text-white border border-[#64748B] hover:bg-[#64748B] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-times"></i>
+          Annuler
+        </button>
+
+        <button
+          (click)="addTask()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-white border border-[#3B82F6] bg-[#3B82F6] hover:bg-[#295191] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-plus"></i>
+          Ajouter
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+}
+
+<!-- Modal Delete -->
+@if(currentModalAction() === 'Delete') {
+<p-dialog
+  [modal]="true"
+  [visible]="currentModalAction() === 'Delete'"
+  [style]="{ 'min-width': '35rem' }"
+>
+  <ng-template pTemplate="headless">
+    <div class="flex flex-col bg-white rounded-lg overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-4">
+        <div class="text-[#1E3A8A] font-semibold text-base">
+          Supprimer Tâche - #{{ selectedTask() ? selectedTask()?.taskId : "---" }}
+        </div>
+        <button
+          (click)="closeModal()"
+          class="text-gray-500 bg-[#F0F0F0] hover:bg-[#f1f2f1] border border-gray-200 focus:ring-2 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      <hr class="border-1 border-[#1D4ED8]" />
+
+      <!-- Modal Body -->
+      <div class="py-10 flex gap-4 items-center justify-center text-[#1E293B]">
+        <i class="pi pi-exclamation-triangle"></i>
+        <div class="text-base font-medium">
+          Êtes-vous sûr de vouloir supprimer cette tâche ?
+        </div>
+      </div>
+      <!-- Modal Actions -->
+      <div class="flex items-center justify-center gap-4 p-4 bg-[#ECF1F7]">
+        <button
+          (click)="closeModal()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-[#64748B] hover:text-white border border-[#64748B] hover:bg-[#64748B] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-times"></i>
+          Annuler
+        </button>
+
+        <button
+          (click)="deleteTask()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-white border border-[##EF4444] bg-[#EF4444] hover:bg-[#ef4444df] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-trash"></i>
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+}
+
+<!-- Modal Edit -->
+@if(currentModalAction() === 'Edit' || currentModalAction() === 'View') {
+<p-dialog
+  [modal]="true"
+  [visible]="currentModalAction() === 'Edit' || currentModalAction() === 'View'"
+  [style]="{ 'min-width': '35rem' }"
+>
+  <ng-template pTemplate="headless">
+    <div class="flex flex-col bg-white rounded-lg overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between p-4">
+        <div class="text-[#1E3A8A] font-semibold text-base">
+          {{ currentModalAction() === "Edit" ? "Modifier" : "Afficher" }} Tâche
+          - #{{ selectedTask() ? selectedTask()?.taskId : "---" }}
+        </div>
+        <button
+          (click)="closeModal()"
+          class="text-gray-500 bg-[#F0F0F0] hover:bg-[#f1f2f1] border border-gray-200 focus:ring-2 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm p-2 text-center inline-flex items-center"
+        >
+          <i class="pi pi-times"></i>
+        </button>
+      </div>
+      <hr class="border-1 border-[#1D4ED8]" />
+
+      <!-- Modal Body -->
+      <div class="text-center">
+        <div class="text-center">
+          <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+            <fieldset [formGroup]="tasksForm" [disabled]="currentModalAction() === 'View'" class="flex flex-col gap-3 mb-4">
+              <input
+                type="text"
+                name="taskName"
+                class="mb-3 bg-white border border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 disabled:bg-slate-50"
+                placeholder="Titre de la tâche*"
+                formControlName="taskName"
+                required
+              />
+
+              <textarea
+                id="message"
+                rows="4"
+                class="mb-3 block p-2.5 w-full text-sm text-gray-900 bg-white rounded border border-gray-300 focus:ring-blue-500 focus:border-blue-500 disabled:bg-slate-50"
+                placeholder="Description"
+                formControlName="taskDescription"
+              ></textarea>
+
+              <select
+                formControlName="projectId"
+                name="projectId"
+                class="mb-3 bg-white text-blue-900 border border-gray-300 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 disabled:bg-slate-50"
+              >
+                <option value="" selected disabled>Projets</option>
+                <option *ngFor="let option of projectsOptions()" [value]="option.projectId">
+                  {{ option.name }}
+                </option>
+              </select>
+              <!-- Sélection des timeLines -->
+              @if(currentModalAction() === 'Edit') {
+                <div class="h-10 flex gap-2">
+                  <div class="relative w-full h-10 flex-1">
+                    <input
+                      type="time"
+                      placeholder="Durée*"
+                      class="h-10 bg-white border leading-none border-slate-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                      formControlName="hours"
+                      required
+                    />
+                  </div>
+                  <div class="h-10 flex-1">
+                    <input
+                      type="date"
+                      class="bg-white border leading-none border-gray-300 text-gray-900 text-sm rounded focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5"
+                      formControlName="date"
+                      required
+                    />
+                  </div>
+                  <!-- Bouton Plus -->
+                  <button type="button" (click)="addTimeline()" class="h-[40px] w-[40px] text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded text-sm p-2.5 text-center inline-flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-6">
+                      <path fill-rule="evenodd" d="M12 3.75a.75.75 0 0 1 .75.75v6.75h6.75a.75.75 0 0 1 0 1.5h-6.75v6.75a.75.75 0 0 1-1.5 0v-6.75H4.5a.75.75 0 0 1 0-1.5h6.75V4.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" />
+                    </svg>            
+                  </button>
+                </div>
+                <div *ngIf="tasksForm.get('hours')?.hasError('timeOutOfRange')" class="flex items-center gap-1 text-red-500 text-left text-sm">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                  </svg>              
+                  <span >L'heure doit être comprise entre 00:00 et 08:00.</span>
+                </div>
+              }
+            </fieldset>
+
+            <!-- Liste des Durations Ajoutées -->
+            <div class="flex flex-col gap-3">
+              <div class="flex gap-2" *ngFor="let duration of timelines; let i = index">
+                <div class="bg-slate-200 h-[40px] px-3 py-2 flex-1 flex justify-between items-center">
+                  <p class="text-gray-700">{{ duration.hours }}</p>
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5 text-gray-700">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                  </svg>                
+                </div>
+                <div class="bg-slate-200 h-[40px] px-3 py-2 flex-1 flex justify-between items-center">
+                  <p class="text-gray-700">{{ duration.date }}</p>
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5 text-gray-700">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                  </svg>                
+                </div>
+                @if(currentModalAction() === 'Edit') {
+                  <!-- Bouton Supprimer -->
+                  <button (click)="removeDuration(i)" type="button" class="h-[40px] w-[40px] text-white bg-red-500 hover:bg-red-600 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded text-sm p-2.5 text-center inline-flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                    </svg>                      
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Modal Actions -->
+      <div class="flex items-center justify-center gap-4 p-4 bg-[#ECF1F7]">
+        <button
+          (click)="closeModal()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-[#64748B] hover:text-white border border-[#64748B] hover:bg-[#64748B] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-times"></i>
+          Annuler
+        </button>
+
+        @if(currentModalAction() === "Edit") {
+        <button
+          (click)="editTask()"
+          type="button"
+          class="px-6 py-2 text-sm font-medium text-center inline-flex items-center text-white border border-[#3B82F6] bg-[#3B82F6] hover:bg-[#295191] focus:ring-2 focus:outline-none focus:ring-blue-300 gap-4 rounded"
+        >
+          <i class="pi pi-pencil"></i>
+          Modifier
+        </button>
+        }
+      </div>
+    </div>
+  </ng-template>
+</p-dialog>
+}

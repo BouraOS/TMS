@@ -1,0 +1,100 @@
+<div class="flex h-screen with-bg">
+  <p-toast position="bottom-left" key="bl"></p-toast>
+  <!-- Left Pane -->
+  <div class="w-full bg-white lg:w-[600px] flex justify-center">
+    <div class="max-w-md w-full p-6">
+      <!-- Logo -->
+      <div class="mt-12 mb-16">
+        <img src="../../../assets/svg/itroad-group-logo.svg" />
+      </div>
+      <!-- Title -->
+      <div class="text-3xl font-extrabold mb-10 text-black">
+        <span>Bienvenue sur </span>
+        <span class="text-[#144DC7]">Gestionnaire de TimeSheet d'IT ROAD</span>
+      </div>
+      <!-- Description -->
+      <p class="text-sm font-medium text-[#4B5563] mb-4">
+        Veuillez entrer vos coordonnées
+      </p>
+      <!-- Login Form -->
+      <form
+        class="space-y-5"
+        [formGroup]="loginFormGroup"
+        (ngSubmit)="login()"
+      >
+        <!-- Email -->
+        <div>
+          <p-iconField iconPosition="left">
+            <p-inputIcon styleClass="pi pi-envelope" />
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="Email"
+              pInputText
+              class="w-full text-md py-2"
+              aria-describedby="email-msg"
+            />
+          </p-iconField>
+          @if(isValid("email")) {
+          <small id="email-msg" class="text-red-400">
+            {{ getControlError("email") }}
+          </small>
+          }
+        </div>
+        <!-- Password -->
+        <div>
+          <p-iconField iconPosition="left">
+            <p-inputIcon styleClass="pi pi-lock" />
+            <input
+              type="password"
+              formControlName="password"
+              placeholder="Mot de passe"
+              pInputText
+              class="w-full text-md py-2"
+              aria-describedby="password-msg"
+            />
+          </p-iconField>
+          @if(isValid("password")) {
+          <small id="password-msg" class="text-red-400">
+            {{ getControlError("password") }}
+          </small>
+          }
+        </div>
+        <!-- Remember Me -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-start">
+            <div class="flex items-center space-x-3">
+              <input
+                formControlName="rememberMe"
+                id="rememberMe"
+                type="checkbox"
+                value=""
+                class="h-4 w-4 bg-gray-100 border-gray-300 rounded focus:ring-blue-500  focus:ring-1"
+              />
+              <label for="ny" class="text-sm font-semibold text-gray-600"
+                >Se souvenir</label
+              >
+            </div>
+          </div>
+          <a
+            href="/forget-password"
+            class="text-sm font-medium text-gray-500 hover:underline"
+            >Mot de passe oublié ?</a
+          >
+        </div>
+        <!-- Submit -->
+        <div>
+          <button
+            type="submit"
+            class="w-full bg-[#144DC7] text-white py-3 rounded-md hover:bg-[#6366F1] focus:bg-[#6366F1] focus:ring-2 focus:ring-offset-2 focus:ring-[#6366F1] transition-colors duration-300"
+          >
+            Se connecter
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right Pane -->
+  <div class="hidden lg:flex items-center justify-center flex-1"></div>
+</div>

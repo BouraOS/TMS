@@ -1,0 +1,17 @@
+::ng-deep .p-selectbutton .p-button {
+    width: 140px;
+    height: 40px;
+    font-size: 14px;
+}
+
+::ng-deep .p-selectbutton .p-button.p-highlight:hover {
+    background: #4ADE80;
+    border-color: #4ADE80;
+    color: #ffffff;
+}
+
+::ng-deep .p-selectbutton .p-button.p-highlight {
+    background: #4ADE80;
+    border-color: #4ADE80;
+    color: #ffffff;
+}

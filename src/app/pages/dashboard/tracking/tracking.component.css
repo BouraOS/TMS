@@ -1,0 +1,36 @@
+.custom-multiselect-panel {
+    transform-origin: bottom;
+    width: 100%;
+  }
+
+.custom-multiselect-panel .p-multiselect-panel {
+    bottom: 100%;
+    top: auto;
+  }
+
+::ng-deep .p-multiselect {
+    width: 100%;
+    height: 45px;
+}
+
+
+::ng-deep .p-multiselect.p-disabled {
+  background-color: #fafbfd;
+}
+::ng-deep .p-multiselect .p-multiselect-label {
+    padding: 0.3rem 0.75rem;
+    font-size: 15px;
+    line-height: 2.2;
+    border-radius: 5px;
+}
+
+::ng-deep .p-multiselect-token {
+    cursor: default;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    padding: 0px 7px;
+    border-radius: 8px;
+    background-color: #EFF6FF;
+    color: #1E3A8A;
+}
